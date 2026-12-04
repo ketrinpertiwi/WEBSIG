@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebGIS Dinamis & DSS - Potensi Sabut Kelapa Lampung</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      background: #F6F1EA;
+      color: #2F2119;
+    }
+
+    /* Header Bersih Tanpa Tombol Eksternal */
+    header {
+      background: linear-gradient(95deg, #2D1A0E 0%, #4A2810 55%, #6E3D1D 100%);
+      color: #FDFBF7;
+      padding: 10px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 16px rgba(45, 26, 14, 0.24);
+      border-bottom: 2px solid #C88A55;
+      z-index: 1100;
+      gap: 14px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn-sidebar-toggle {
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFDF9;
+      border: 1px solid rgba(252, 216, 165, 0.35);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .btn-sidebar-toggle:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: scale(1.05);
+    }
+    .brand-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      color: #FFFDF9;
+    }
+    .brand-subtitle {
+      font-size: 11px;
+      color: #E8D7C3;
+      font-weight: 500;
+    }
+    .nav-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(232, 215, 195, 0.32);
+      padding: 5px 12px;
+      border-radius: 10px;
+      font-size: 10.5px;
+      text-align: right;
+      color: #F4EBE1;
+      transition: transform 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+    .stat-badge:hover {
+      background: rgba(255,255,255,0.18);
+      transform: translateY(-1px);
+    }
+    .stat-badge strong {
+      color: #FCD8A5;
+      font-size: 12.5px;
+      display: block;
+    }
+
+    /* Layout Utama */
+    .main-wrapper {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 60px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Sidebar Smooth Collapsible */
+    .sidebar {
+      width: 410px;
+      min-width: 410px;
+      background: #FFFDF9;
+      border-right: 1px solid #E5DCCE;
+      display: flex;
+      flex-direction: column;
+      z-index: 999;
+      box-shadow: 3px 0 18px rgba(74, 40, 16, 0.08);
+      transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.collapsed {
+      margin-left: -410px;
+    }
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 15px 18px 15px;
+    }
+    .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: #D7C6B2; border-radius: 4px; }
+
+    .sidebar-footer {
+      padding: 9px 14px;
+      background: #F4ECE1;
+      border-top: 1px solid #E3D5C4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #4A2810;
+    }
+    .db-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .db-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #1B873F;
+      box-shadow: 0 0 0 3px rgba(27, 135, 63, 0.2);
+    }
+    .btn-db-view {
+      background: #4A2810;
+      color: #FFF;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-db-view:hover { background: #6E3D1D; transform: translateY(-1px); }
+
+    /* Tabs Modern */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #EFE7DB;
+      border-radius: 10px;
+      padding: 4px;
+      margin: 12px 14px 4px 14px;
+      border: 1px solid #E0D3C1;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #6A4E3D;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: #3D1F0D; background: rgba(255,255,255,0.5); }
+    .tab-btn.active {
+      background: #5C3217;
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(92, 50, 23, 0.28);
+    }
+    .tab-pane { display: none; animation: fadeSlide 0.22s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #4A2810;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      margin: 12px 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Layer Toggles */
+    .layer-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      border: 1px solid #EBE2D5;
+      border-radius: 9px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #382417;
+      transition: all 0.18s ease;
+    }
+    .layer-toggle:hover {
+      background: #F9F2E8;
+      border-color: #D4BFA8;
+      transform: translateX(2px);
+    }
+    .layer-toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: #5C3217;
+      cursor: pointer;
+    }
+
+    .card-box {
+      background: #FAF6F0;
+      border: 1px solid #E4D7C5;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(74, 40, 16, 0.04);
+    }
+    .card-box-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #4A2810;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sim-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      background: #FFF3CD;
+      color: #7D5300;
+      border: 1px solid #E5C158;
+      padding: 2px 7px;
+      border-radius: 12px;
+    }
+
+    .form-group { margin-bottom: 8px; }
+    .form-group label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #553521;
+      margin-bottom: 3px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #D6C8B7;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-family: inherit;
+      background: #FFFFFF;
+      color: #2F2119;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: #7B431D;
+      box-shadow: 0 0 0 3px rgba(123, 67, 29, 0.12);
+    }
+    .form-row { display: flex; gap: 8px; }
+
+    /* Sliders Interaktif */
+    .slider-row {
+      margin-bottom: 9px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4A2810;
+      margin-bottom: 2px;
+    }
+    input[type="range"].weight-slider {
+      width: 100%;
+      accent-color: #1B6B3A;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: #5C3217;
+      color: #FFFDF9;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-submit:hover {
+      background: #42220E;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(66, 34, 14, 0.22);
+    }
+    .btn-green { background: #1B6B3A; }
+    .btn-green:hover { background: #14522C; box-shadow: 0 4px 10px rgba(20, 82, 44, 0.22); }
+    .btn-outline {
+      width: 100%;
+      background: #EFE5D8;
+      color: #4A2810;
+      border: 1px dashed #BA9D82;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { background: #E4D5C2; }
+
+    /* Peta & Floating Elements */
+    .map-container {
+      flex: 1;
+      position: relative;
+      height: 100%;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #F4EFEB;
+    }
+    #map.picking-mode,
+    #map.picking-mode .leaflet-container,
+    #map.picking-mode .leaflet-grab,
+    #map.picking-mode .leaflet-interactive {
+      cursor: crosshair !important;
+    }
+
+    /* Bar Periode Dinamis Glass */
+    .period-bar {
+      position: absolute;
+      top: 12px;
+      left: 54px;
+      right: 16px;
+      z-index: 900;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 253, 249, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #D8C7B5;
+      border-radius: 12px;
+      padding: 7px 12px;
+      box-shadow: 0 6px 18px rgba(45, 26, 14, 0.14);
+    }
+    .period-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .period-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #4A2810;
+      margin-right: 4px;
+    }
+    .year-btn {
+      border: 1px solid #CDBBA7;
+      background: #FAF6F0;
+      color: #4A2810;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .year-btn:hover { transform: translateY(-1px); border-color: #7B431D; }
+    .year-btn.active {
+      background: #4A2810;
+      color: #FFFDF9;
+      border-color: #4A2810;
+      box-shadow: 0 2px 6px rgba(74, 40, 16, 0.3);
+    }
+    .year-btn.sim-year {
+      border-color: #D99B26;
+      background: #FFF8E6;
+      color: #7D5300;
+    }
+    .year-btn.sim-year.active {
+      background: #B87300;
+      color: #FFFFFF;
+      border-color: #8A5600;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 4px;
+      background: #EFE8DD;
+      padding: 3px;
+      border-radius: 8px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #5C3217;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btn.active {
+      background: #7B431D;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(123, 67, 29, 0.25);
+    }
+
+    /* Live Hover Inspector + Arah Utara */
+    .map-top-right {
+      position: absolute;
+      top: 72px;
+      right: 14px;
+      z-index: 890;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .north-badge {
+      background: rgba(255, 253, 249, 0.94);
+      border: 1px solid #C8B5A0;
+      border-radius: 9px;
+      padding: 5px 10px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #3D1F0D;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    }
+    .hover-inspector {
+      width: 235px;
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid #D8C7B5;
+      border-left: 4px solid #7B431D;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 18px rgba(45, 26, 14, 0.16);
+      font-size: 11px;
+      transition: all 0.2s ease;
+    }
+    .hover-inspector h5 {
+      font-size: 12px;
+      font-weight: 800;
+      color: #3D1F0D;
+      margin-bottom: 5px;
+    }
+    .hover-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 0;
+      color: #4B3527;
+    }
+
+    /* Legenda */
+    .info.legend {
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(6px);
+      padding: 10px 13px;
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(60, 32, 14, 0.16);
+      font-size: 10.5px;
+      line-height: 1.45;
+      border: 1px solid #D8C7B5;
+      max-width: 265px;
+      color: #382417;
+    }
+    .info.legend h4 {
+      font-size: 11px;
+      font-weight: 800;
+      color: #4A2810;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid #EBE1D4;
+      padding-bottom: 3px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+    }
+    .legend-color {
+      width: 15px; height: 11px;
+      border-radius: 3px;
+      border: 1px solid #77523B;
+      flex-shrink: 0;
+    }
+
+    /* Kartu Klik Interaktif */
+    .dss-card {
+      background: #FFFFFF;
+      border: 1px solid #E2D4C3;
+      border-left: 4px solid #1B6B3A;
+      border-radius: 10px;
+      padding: 10px 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dss-card:hover {
+      background: #F1FAF4;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(27, 107, 58, 0.14);
+    }
+    .dss-score {
+      display: inline-block;
+      background: #1B6B3A;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .facility-item {
+      background: #FFFFFF;
+      border: 1px solid #E5D9CA;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      transition: all 0.16s;
+    }
+    .facility-item:hover {
+      background: #FBF4E9;
+      border-color: #BA7C4D;
+      transform: translateX(2px);
+    }
+
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      margin-top: 6px;
+    }
+    table.mini-table th, table.mini-table td {
+      border: 1px solid #E2D4C3;
+      padding: 5px 7px;
+      text-align: left;
+    }
+    table.mini-table th {
+      background: #5C3217;
+      color: #FFFDF9;
+    }
+    table.mini-table tr { cursor: pointer; transition: background 0.15s; }
+    table.mini-table tbody tr:hover { background: #F5E8D7; }
+    table.mini-table tbody tr:nth-child(even) { background: #FAF6F0; }
+
+    /* Popup Leaflet */
+    .leaflet-popup-content-wrapper {
+      border-radius: 11px;
+      box-shadow: 0 6px 22px rgba(60, 32, 14, 0.24);
+      border: 1px solid #D5C2AF;
+      font-family: inherit;
+      background: #FFFEFC;
+    }
+    .popup-header {
+      background: #5C3217;
+      color: #FFFDF9;
+      padding: 8px 12px;
+      margin: -13px -19px 10px -19px;
+      border-radius: 10px 10px 0 0;
+      font-weight: 700;
+      font-size: 12px;
+      border-bottom: 2px solid #BA7C4D;
+    }
+    .popup-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      padding: 3px 0;
+      border-bottom: 1px dashed #EFE3D5;
+      color: #382417;
+    }
+
+    /* Modal Tabel PostgreSQL Live */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 17, 8, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 2500;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-content {
+      background: #FFFDF9;
+      width: 820px;
+      max-width: 94%;
+      max-height: 84vh;
+      border-radius: 14px;
+      padding: 20px 24px;
+      box-shadow: 0 14px 40px rgba(35, 20, 10, 0.35);
+      border: 1px solid #D9C9B8;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px; right: 18px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #6E4F3D;
+      border: none;
+      background: transparent;
+    }
+    .sql-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+    .sql-tab-btn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid #D4C3B0;
+      background: #FAF5EE;
+      font-size: 11px;
+      font-weight: 700;
+      color: #4A2810;
+      cursor: pointer;
+    }
+    .sql-tab-btn.active {
+      background: #4A2810;
+      color: #FFF;
+      border-color: #4A2810;
+    }
+    .sql-table-wrap {
+      flex: 1;
+      overflow: auto;
+      border: 1px solid #E2D4C3;
+      border-radius: 8px;
+    }
+
+    /* Toast */
+    #toast-msg {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2D1A0E;
+      color: #FFFDF9;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #C88A55;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      z-index: 3000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-wrap">
+      <button class="btn-sidebar-toggle" onclick="toggleSidebar()" title="Tampilkan / Sembunyikan Panel Samping">☰</button>
+      <div>
+        <div class="brand-title">WEBGIS DINAMIS & REKOMENDASI PABRIK SABUT KELAPA LAMPUNG</div>
+        <div class="brand-subtitle">Pemetaan Multi-Periode (2019–2023+) • Skoring Berbobot & Buffer 10 km • PostgreSQL Spatial Database</div>
+      </div>
+    </div>
+
+    <div class="nav-stats">
+      <div class="stat-badge" onclick="switchTabById('tab-stats')" title="Klik untuk lihat grafik tren">
+        Produksi (<span id="hdr-year">2023</span>)
+        <strong id="stat-total-prod">81.424 Ton</strong>
+      </div>
+      <div class="stat-badge" onclick="switchTabById('tab-stats')" title="Klik untuk lihat potensi turunan">
+        Potensi Sabut
+        <strong id="stat-sabut-est">122.136 Ton</strong>
+      </div>
+      <div class="stat-badge" onclick="switchTabById('tab-layers')" title="Klik untuk lihat daftar titik">
+        Titik Pengepul
+        <strong id="stat-total-pengepul">10 Titik</strong>
+      </div>
+      <div class="stat-badge" onclick="switchTabById('tab-dss')" title="Klik untuk buka analisis rekomendasi">
+        Prioritas Pabrik #1
+        <strong id="stat-top-rek">Lampung Selatan</strong>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-wrapper">
+    <div class="sidebar" id="sidebar">
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="tab-layers" onclick="switchTab('tab-layers', this)">Peta & Layer</button>
+        <button class="tab-btn" data-tab="tab-form" onclick="switchTab('tab-form', this)">Input Data</button>
+        <button class="tab-btn" data-tab="tab-stats" onclick="switchTab('tab-stats', this)">Grafik Tren</button>
+        <button class="tab-btn" data-tab="tab-dss" onclick="switchTab('tab-dss', this)">Rekomendasi</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- TAB 1: PETA, LAYER & PENCARIAN INTERAKTIF -->
+        <div id="tab-layers" class="tab-pane active">
+          <div class="section-title">Navigasi Cepat Sentra Kelapa</div>
+          <div class="form-group">
+            <select id="sel-zoom-wilayah" class="form-control" onchange="zoomToRegion(this.value)">
+              <option value="all">-- Seluruh Provinsi Lampung --</option>
+              <option value="lamsel">1. Lampung Selatan (20.521 Ton - Prioritas 1)</option>
+              <option value="tanggamus">2. Tanggamus (18.430 Ton - Prioritas 1)</option>
+              <option value="lamtim">3. Lampung Timur (11.434 Ton - Prioritas 2)</option>
+              <option value="pesawaran">4. Pesawaran (8.682 Ton - Prioritas 2)</option>
+              <option value="lamteng">5. Lampung Tengah (6.281 Ton - Sedang)</option>
+              <option value="pesibar">6. Pesisir Barat (6.172 Ton - Sedang)</option>
+            </select>
+          </div>
+
+          <div class="section-title">Kontrol Layer Spasial</div>
+          <label class="layer-toggle">
+            <span>1. Peta Tematik Kabupaten (Dinamis)</span>
+            <input type="checkbox" id="chk-kabupaten" checked>
+          </label>
+          <div style="padding: 4px 10px 8px 10px; background:#FAF6F0; border:1px solid #EBE2D5; border-radius:8px; margin-bottom:7px;">
+            <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:700; color:#553521;">
+              <span>Transparansi Warna Kabupaten</span>
+              <span id="lbl-opacity">85%</span>
+            </div>
+            <input type="range" id="rng-opacity" class="weight-slider" min="0" max="100" value="85" oninput="updateLayerOpacity(this.value)" style="accent-color:#7B431D;">
+            <div style="font-size:9.5px; color:#7A6252;">Geser ke kiri agar nama desa & jalan di bawah peta terlihat jelas saat zoom.</div>
+          </div>
+          <label class="layer-toggle">
+            <span>2. Batas Kecamatan Sentra (BIG)</span>
+            <input type="checkbox" id="chk-kecamatan" checked>
+          </label>
+          <label class="layer-toggle">
+            <span>3. Tutupan Kebun Kelapa (AGRIKEBUN BIG)</span>
+            <input type="checkbox" id="chk-kebun">
+          </label>
+          <label class="layer-toggle">
+            <span>4. Koridor Jalan Arteri & Tol JTTS</span>
+            <input type="checkbox" id="chk-jalan" checked>
+          </label>
+          <label class="layer-toggle">
+            <span>5. Titik Fasilitas & Pengepul Sabut</span>
+            <input type="checkbox" id="chk-pengepul" checked>
+          </label>
+          <label class="layer-toggle">
+            <span>6. Buffer Jangkauan Bahan Baku (10 km)</span>
+            <input type="checkbox" id="chk-buffer" checked>
+          </label>
+          <label class="layer-toggle" style="background:#EFF9F2; border-color:#A8D5B5;">
+            <span style="color:#14522C;">7. Pin Rekomendasi Lokasi Pabrik (DSS)</span>
+            <input type="checkbox" id="chk-rekomendasi" checked>
+          </label>
+
+          <div class="section-title">Cari / Terbang ke Fasilitas Terdaftar</div>
+          <div class="form-group">
+            <input type="text" id="search-facility" class="form-control" placeholder="Ketik nama desa, kecamatan, atau fasilitas..." oninput="filterFacilities(this.value)">
+          </div>
+          <div id="facility-quick-list" style="max-height:155px; overflow-y:auto; margin-bottom:10px;"></div>
+
+          <div class="section-title">Basemap & Unduh Data</div>
+          <div class="form-group">
+            <select id="sel-basemap" class="form-control" onchange="changeBasemap(this.value)">
+              <option value="osm">OpenStreetMap Standard (Jelas & Gratis)</option>
+              <option value="esriStreet">Esri World Street (Bersih & Rapi)</option>
+              <option value="satellite">Esri World Imagery (Citra Satelit)</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <a href="/api/download/geojson" class="btn-outline" style="flex:1;">Unduh GeoJSON Titik</a>
+            <a href="/api/download/rekomendasi" class="btn-outline" style="flex:1;">Unduh GeoJSON Pabrik</a>
+          </div>
+        </div>
+
+        <!-- TAB 2: FORM INPUT DINAMIS -->
+        <div id="tab-form" class="tab-pane">
+          <div class="card-box">
+            <div class="card-box-title">
+              <span>A. Tambah / Update Periode Produksi</span>
+              <span class="sim-tag">DINAMIS</span>
+            </div>
+            <p style="font-size:10.5px; color:#5F4838; margin-bottom:9px; line-height:1.4;">
+              Masukkan data tahun &amp; kabupaten ke PostgreSQL, hapus satu tahun tertentu, atau impor sekaligus dari file CSV BPS.
+            </p>
+            <form id="form-periode">
+              <div class="form-row">
+                <div class="form-group" style="width:90px;">
+                  <label>Tahun:</label>
+                  <input type="number" id="inp-tahun" class="form-control" value="2024" min="2019" max="2035" required>
+                </div>
+                <div class="form-group" style="flex:1;">
+                  <label>Kabupaten / Kota:</label>
+                  <select id="inp-kab-prod" class="form-control" required></select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Produksi Kelapa (Ton):</label>
+                <input type="number" id="inp-prod-ton" class="form-control" placeholder="cth: 22800" min="0" required>
+              </div>
+              <div style="display:flex; gap:6px; margin-top:4px;">
+                <button type="submit" class="btn-submit" style="flex:1.6;">Simpan / Update ke DB</button>
+                <button type="button" onclick="hapusSatuTahun()" class="btn-outline" style="flex:1; padding:7px 4px; color:#8C2D19; border-color:#D99B8C;">Hapus Tahun Ini</button>
+              </div>
+              <div style="margin-top:6px;">
+                <input type="file" id="inp-csv-bps" accept=".csv,text/csv" style="display:none;" onchange="handleCsvUpload(event)">
+                <button type="button" onclick="document.getElementById('inp-csv-bps').click()" class="btn-outline" style="width:100%; background:#EFF8F2; border-color:#40916C; color:#1B4332;">
+                  Upload CSV
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-box">
+            <div class="card-box-title">
+              <span>B. Tambah Titik UMKM / Pengepul</span>
+              <span class="sim-tag">WEB INPUT</span>
+            </div>
+            <form id="form-pengepul">
+              <div class="form-group">
+                <label>Nama Fasilitas / UMKM Sabut:</label>
+                <input type="text" id="inp-nama" class="form-control" placeholder="cth: UMKM Sabut Makmur Sidomulyo" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group" style="flex:1;">
+                  <label>Jenis Fasilitas:</label>
+                  <select id="inp-jenis" class="form-control">
+                    <option value="UMKM Olahan Sabut">UMKM Olahan Sabut</option>
+                    <option value="Pengepul Primer Rakyat">Pengepul Primer Rakyat</option>
+                    <option value="Pencacah & Press Cocopeat">Pencacah & Press Cocopeat</option>
+                    <option value="Pusat Pengolahan Coco Fiber">Pusat Pengolahan Coco Fiber</option>
+                  </select>
+                </div>
+                <div class="form-group" style="width:92px;">
+                  <label>Kap. (Ton):</label>
+                  <input type="number" id="inp-kapasitas" class="form-control" value="80" required>
+                </div>
+              </div>
+
+              <button type="button" id="btn-pick" class="btn-outline" style="margin:2px 0 8px 0; background:#EFF8F2; border-color:#40916C; color:#1B4332;">
+                Klik di Peta untuk Ambil Lokasi Otomatis
+              </button>
+
+              <div style="background:#F5FAF6; border:1px solid #C5DEC9; border-radius:8px; padding:7px 8px; margin-bottom:8px;">
+                <div style="font-size:10px; font-weight:800; color:#1B4332; margin-bottom:5px;">
+                  Lokasi Terisi Otomatis dari Klik Peta:
+                </div>
+                <div class="form-group" style="margin-bottom:6px;">
+                  <label>Kabupaten / Kota:</label>
+                  <select id="inp-kab-titik" class="form-control" style="background:#FFFFFF;" required></select>
+                </div>
+                <div class="form-row">
+                  <div class="form-group" style="flex:1; margin-bottom:6px;">
+                    <label>Desa / Kel.:</label>
+                    <input type="text" id="inp-desa" class="form-control" style="background:#FFFFFF;" placeholder="Otomatis terisi...">
+                  </div>
+                  <div class="form-group" style="flex:1; margin-bottom:6px;">
+                    <label>Kecamatan:</label>
+                    <input type="text" id="inp-kecamatan" class="form-control" style="background:#FFFFFF;" placeholder="Otomatis terisi...">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group" style="flex:1; margin-bottom:0;">
+                    <label>Latitude:</label>
+                    <input type="number" step="any" id="inp-lat" class="form-control" style="background:#FFFFFF;" placeholder="-5.6120" required>
+                  </div>
+                  <div class="form-group" style="flex:1; margin-bottom:0;">
+                    <label>Longitude:</label>
+                    <input type="number" step="any" id="inp-lon" class="form-control" style="background:#FFFFFF;" placeholder="105.5120" required>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-submit">Simpan Titik Baru ke DB</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- TAB 3: GRAFIK TREN & KPI -->
+        <div id="tab-stats" class="tab-pane">
+          <div class="section-title">
+            <span>Tren Produksi Kelapa (5+ Periode)</span>
+            <span id="badge-chart-periods" class="sim-tag" style="background:#EFE5D8; color:#4A2810; border-color:#CDBBA7;">2019–2023</span>
+          </div>
+          <div style="height: 185px; position: relative; margin-bottom: 14px;">
+            <canvas id="chartTrend"></canvas>
+          </div>
+
+          <div class="section-title">
+            <span>Top 5 Kabupaten Sentra (<span id="lbl-chart-year">2023</span>)</span>
+          </div>
+          <div style="height: 195px; position: relative; margin-bottom: 14px;">
+            <canvas id="chartTop5"></canvas>
+          </div>
+
+          <div class="card-box" style="margin-bottom:0;">
+            <div style="font-size:11px; line-height:1.6; color:#382417;">
+              <strong>Estimasi Hasil Olahan Sabut (<span id="lbl-kpi-year">2023</span>):</strong><br>
+              • <strong>Cocopeat (~60%):</strong> <strong id="kpi-cocopeat" style="color:#7B431D;">73.282 Ton/Thn</strong><br>
+              • <strong>Coco Fiber (~35%):</strong> <strong id="kpi-cocofiber" style="color:#5C3217;">42.748 Ton/Thn</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: REKOMENDASI LOKASI PABRIK (SLIDER INTERAKTIF) -->
+        <div id="tab-dss" class="tab-pane">
+          <div class="card-box">
+            <div class="card-box-title">
+              <span>Simulasi Bobot Skoring (DSS)</span>
+              <span class="sim-tag" style="background:#E6F4EA; color:#14522C; border-color:#9FD3B1;">INTERAKTIF</span>
+            </div>
+            <p style="font-size:10.5px; color:#5F4838; margin-bottom:9px; line-height:1.4;">
+              Geser bobot kriteria di bawah untuk melihat perubahan peringkat lokasi pabrik secara langsung, lalu simpan ke PostgreSQL.
+            </p>
+
+            <div class="slider-row">
+              <div class="slider-head"><span>Bobot Bahan Baku Kelapa</span><span id="lbl-w-bahan">50%</span></div>
+              <input type="range" id="w-bahan" class="weight-slider" min="0" max="100" value="50" oninput="onWeightSlide()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Bobot Akses Jalan & Tol</span><span id="lbl-w-jalan">30%</span></div>
+              <input type="range" id="w-jalan" class="weight-slider" min="0" max="100" value="30" oninput="onWeightSlide()">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span>Bobot Dukungan Pengepul</span><span id="lbl-w-pengepul">20%</span></div>
+              <input type="range" id="w-pengepul" class="weight-slider" min="0" max="100" value="20" oninput="onWeightSlide()">
+            </div>
+
+            <div style="margin-top:4px;">
+              <button type="button" onclick="hitungDanSimpanRekomendasi()" class="btn-submit btn-green" style="width:100%;">
+                Hitung & Simpan ke PostgreSQL
+              </button>
+            </div>
+            <div id="dss-save-status" style="font-size:10px; color:#14522C; margin-top:6px; font-weight:700;"></div>
+          </div>
+
+          <div class="section-title">Top 5 Lokasi Pabrik Strategis (Klik untuk Zoom)</div>
+          <div id="dss-candidates-list"></div>
+
+          <div class="section-title">Peringkat Wilayah (<span id="lbl-dss-year">2023</span>)</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Kabupaten</th>
+                <th>Prod. (Ton)</th>
+                <th>Skor</th>
+              </tr>
+            </thead>
+            <tbody id="dss-kab-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer Status PostgreSQL -->
+      <div class="sidebar-footer">
+        <div class="db-pill">
+          <span class="db-dot"></span>
+          <span>PostgreSQL: sabut_kelapa</span>
+        </div>
+        <button class="btn-db-view" onclick="openSqlModal()">Lihat Tabel SQL</button>
+      </div>
+    </div>
+
+    <div class="map-container">
+      <!-- Bar Periode Dinamis -->
+      <div class="period-bar">
+        <div class="period-group">
+          <span class="period-label">Periode:</span>
+          <div id="period-buttons" class="period-group"></div>
+          <button id="btn-play-trend" class="year-btn" onclick="togglePlayTrend()">Putar Tren</button>
+        </div>
+        <div class="mode-switch">
+          <button id="mode-prod" class="mode-btn active" onclick="setMapMode('produksi')">Produksi (Ton)</button>
+          <button id="mode-dss" class="mode-btn" onclick="setMapMode('kesesuaian')">Skoring Pabrik (DSS)</button>
+        </div>
+      </div>
+
+      <!-- Arah Utara + Kartu Hover Interaktif -->
+      <div class="map-top-right">
+        <div class="north-badge">
+          <div style="font-size:13px; line-height:1;">▲</div>
+          <div>U</div>
+        </div>
+        <div class="hover-inspector" id="hover-inspector">
+          <h5>Sorot Wilayah di Peta</h5>
+          <div style="font-size:10.5px; color:#6A5343; line-height:1.4;">
+            Arahkan kursor ke salah satu kabupaten untuk melihat detail produksi, tren, pengepul, dan skor pabrik secara langsung.
+          </div>
+        </div>
+      </div>
+
+      <div id="map"></div>
+    </div>
+  </div>
+
+  <!-- Modal Inspeksi Tabel PostgreSQL Live -->
+  <div id="sqlModal" class="modal-overlay" onclick="closeSqlModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeSqlModal()">&times;</button>
+      <h3 style="color:#4A2810; font-size:16px; font-family:'Oswald',sans-serif;">
+        INSPEKTOR TABEL DATABASE POSTGRESQL (db: sabut_kelapa)
+      </h3>
+      <p style="font-size:11px; color:#6D5545;">
+        Data ini dibaca langsung secara real-time dari tabel SQL pada database PostgreSQL <code>sabut_kelapa</code>.
+      </p>
+
+      <div class="sql-tabs">
+        <button class="sql-tab-btn active" onclick="showSqlTable('produksi_tahunan', this)">produksi_tahunan</button>
+        <button class="sql-tab-btn" onclick="showSqlTable('fasilitas_pengepul', this)">fasilitas_pengepul</button>
+        <button class="sql-tab-btn" onclick="showSqlTable('rekomendasi_pabrik', this)">rekomendasi_pabrik</button>
+        <button class="sql-tab-btn" onclick="showSqlTable('riwayat_dss', this)">riwayat_dss</button>
+      </div>
+
+      <div class="sql-table-wrap">
+        <table class="mini-table" id="sql-preview-table" style="margin-top:0;"></table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-msg"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const map = L.map('map', { zoomSnap: 0.25 }).setView([-5.05, 105.05], 8.25);
+    L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
+
+    const basemaps = {
+      osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors | BPS Lampung & BIG RBI', maxZoom: 18
+      }),
+      esriStreet: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '&copy; Esri Street Map', maxZoom: 18
+      }),
+      satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '&copy; Esri World Imagery', maxZoom: 18
+      })
+    };
+    let currentBasemap = basemaps.osm.addTo(map);
+    function changeBasemap(type) {
+      map.removeLayer(currentBasemap);
+      currentBasemap = basemaps[type].addTo(map);
+    }
+
+    let activeYear = '2023';
+    let mapMode = 'produksi';
+    let layerOpacityVal = 0.85;
+    let availablePeriods = ['2019', '2020', '2021', '2022', '2023'];
+    let simulatedPeriods = [];
+    let pickingCoordinates = false;
+    let tempPickMarker = null;
+    let playTimer = null;
+    let sliderTimer = null;
+
+    let layerKabupaten, layerKecamatan, layerKebun, layerJalan, layerPengepul, layerBuffer, layerRekomendasi;
+    let kabLayerLookup = {};
+    let facilityListCache = [];
+    let facilityMarkerLookup = {};
+    let rekMarkerLookup = {};
+    let chartTrendInstance = null, chartTop5Instance = null;
+    let sqlCache = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast-msg');
+      t.innerText = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3800);
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('collapsed');
+      setTimeout(() => map.invalidateSize(), 320);
+    }
+
+    function getProdColor(prod) {
+      return prod > 11434 ? '#4A2810' :
+             prod > 6281  ? '#7B431D' :
+             prod > 3287  ? '#B07542' :
+             prod > 644   ? '#DDB892' :
+                            '#F5ECE1';
+    }
+
+    function getScoreColor(skor) {
+      return skor >= 65 ? '#1B6B3A' :
+             skor >= 45 ? '#589C6B' :
+             skor >= 30 ? '#B8D8BA' :
+                          '#EEF5EF';
+    }
+
+    function getWeights() {
+      return {
+        bahan: Number(document.getElementById('w-bahan').value) || 0,
+        jalan: Number(document.getElementById('w-jalan').value) || 0,
+        pengepul: Number(document.getElementById('w-pengepul').value) || 0
+      };
+    }
+
+    function onWeightSlide() {
+      const w = getWeights();
+      const total = (w.bahan + w.jalan + w.pengepul) || 1;
+      document.getElementById('lbl-w-bahan').innerText = `${Math.round((w.bahan / total) * 100)}%`;
+      document.getElementById('lbl-w-jalan').innerText = `${Math.round((w.jalan / total) * 100)}%`;
+      document.getElementById('lbl-w-pengepul').innerText = `${Math.round((w.pengepul / total) * 100)}%`;
+      clearTimeout(sliderTimer);
+      sliderTimer = setTimeout(() => {
+        if (mapMode !== 'kesesuaian') setMapMode('kesesuaian');
+        else loadKabupatenLayer();
+        loadRekomendasiLive();
+        updateLegend();
+      }, 120);
+    }
+
+    const legend = L.control({ position: 'bottomright' });
+    legend.onAdd = function() {
+      const div = L.DomUtil.create('div', 'info legend');
+      div.id = 'map-legend-box';
+      return div;
+    };
+    legend.addTo(map);
+
+    function updateLegend() {
+      const box = document.getElementById('map-legend-box');
+      if (!box) return;
+      const isSim = simulatedPeriods.includes(activeYear);
+      const yrLabel = isSim ? `${activeYear} (SIMULASI)` : activeYear;
+      if (mapMode === 'produksi') {
+        box.innerHTML = `
+          <h4>Produksi Kelapa (${yrLabel})</h4>
+          <div style="font-size:9.5px; color:#6D5545; margin-bottom:4px;">Satuan: Ton Kopra | Jenks 5 Kelas</div>
+          <div class="legend-item"><div class="legend-color" style="background:#4A2810;"></div> &gt; 11.434 Ton (Prioritas 1)</div>
+          <div class="legend-item"><div class="legend-color" style="background:#7B431D;"></div> 6.282 - 11.434 Ton (Prioritas 2)</div>
+          <div class="legend-item"><div class="legend-color" style="background:#B07542;"></div> 3.288 - 6.281 Ton (Sedang)</div>
+          <div class="legend-item"><div class="legend-color" style="background:#DDB892;"></div> 645 - 3.287 Ton (Rendah)</div>
+          <div class="legend-item"><div class="legend-color" style="background:#F5ECE1;"></div> 0 - 644 Ton (Sangat Rendah)</div>
+          <hr style="margin:5px 0; border:none; border-top:1px solid #D8C7B5;">
+          <div class="legend-item"><div style="width:15px; height:3px; background:#B31B1B;"></div> Koridor Jalan Logistik & Tol</div>
+          <div class="legend-item"><div style="width:9px; height:9px; border-radius:50%; background:#FFCC00; border:1px solid #3D1F0D;"></div> Titik Pengepul (Rujukan/Simulasi)</div>
+          <div class="legend-item"><div style="width:11px; height:11px; border-radius:2px; background:#1B6B3A; border:1px solid #FFF;"></div> Pin Rekomendasi Pabrik (DSS)</div>
+          <div style="font-size:9px; color:#7A6252; margin-top:4px;">Sumber: BPS Lampung, BIG RBI 1:50k, ITERA</div>
+        `;
+      } else {
+        const w = getWeights();
+        const t = (w.bahan + w.jalan + w.pengepul) || 1;
+        box.innerHTML = `
+          <h4>Hasil Analisis Pabrik (${yrLabel})</h4>
+          <div style="font-size:9.5px; color:#14522C; margin-bottom:4px;">Skoring ${Math.round(w.bahan/t*100)}:${Math.round(w.jalan/t*100)}:${Math.round(w.pengepul/t*100)} (Skor 0–100)</div>
+          <div class="legend-item"><div class="legend-color" style="background:#1B6B3A;"></div> Skor &ge; 65 (Sangat Strategis)</div>
+          <div class="legend-item"><div class="legend-color" style="background:#589C6B;"></div> Skor 45 - 64,9 (Strategis)</div>
+          <div class="legend-item"><div class="legend-color" style="background:#B8D8BA;"></div> Skor 30 - 44,9 (Cukup Potensial)</div>
+          <div class="legend-item"><div class="legend-color" style="background:#EEF5EF;"></div> Skor &lt; 30 (Kurang Potensial)</div>
+          <hr style="margin:5px 0; border:none; border-top:1px solid #D8C7B5;">
+          <div class="legend-item"><div style="width:11px; height:11px; border-radius:2px; background:#1B6B3A; border:1px solid #FFF;"></div> Lokasi Pabrik Rekomendasi</div>
+          <div style="font-size:9px; color:#7A6252; margin-top:4px;">Sumber: Analisis PostgreSQL DSS & BIG RBI</div>
+        `;
+      }
+    }
+
+    function updateHoverCard(p) {
+      const box = document.getElementById('hover-inspector');
+      if (!p) {
+        box.innerHTML = `
+          <h5>Sorot Wilayah di Peta</h5>
+          <div style="font-size:10.5px; color:#6A5343; line-height:1.4;">
+            Arahkan kursor ke kabupaten untuk melihat detail produksi, tren, titik pengepul, dan skor DSS secara real-time.
+          </div>
+        `;
+        return;
+      }
+      const prod = Number(p.prod_aktif) || 0;
+      box.innerHTML = `
+        <h5>${p.NAMA_KAB} (${activeYear})</h5>
+        <div class="hover-row"><span>Produksi Kopra:</span><strong>${prod.toLocaleString('id-ID')} Ton</strong></div>
+        <div class="hover-row"><span>Potensi Sabut:</span><strong style="color:#7B431D;">${Math.round(prod*1.5).toLocaleString('id-ID')} Ton</strong></div>
+        <div class="hover-row"><span>Tren vs 2019:</span><strong>${p.tren_5th_pct >= 0 ? '+' : ''}${p.tren_5th_pct}%</strong></div>
+        <div class="hover-row"><span>Titik Pengepul:</span><strong>${p.jml_pengepul} Titik</strong></div>
+        <div class="hover-row"><span>Skor Pabrik DSS:</span><strong style="color:#1B6B3A;">${p.skor_total} / 100</strong></div>
+      `;
+    }
+
+    function renderPeriodButtons() {
+      const container = document.getElementById('period-buttons');
+      container.innerHTML = '';
+      availablePeriods.forEach(yr => {
+        const isSim = simulatedPeriods.includes(yr);
+        const btn = document.createElement('button');
+        btn.className = `year-btn ${isSim ? 'sim-year' : ''} ${yr === activeYear ? 'active' : ''}`;
+        btn.innerText = isSim ? `${yr} (Simulasi)` : yr;
+        btn.onclick = () => selectYear(yr);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectYear(yr) {
+      activeYear = String(yr);
+      const inpYr = document.getElementById('inp-tahun');
+      if (inpYr) inpYr.value = activeYear;
+      renderPeriodButtons();
+      loadKabupatenLayer();
+      loadStatsAndCharts();
+      loadRekomendasiLive();
+      updateLegend();
+    }
+
+    function setMapMode(mode) {
+      mapMode = mode;
+      document.getElementById('mode-prod').classList.toggle('active', mode === 'produksi');
+      document.getElementById('mode-dss').classList.toggle('active', mode === 'kesesuaian');
+      loadKabupatenLayer();
+      updateLegend();
+    }
+
+    function togglePlayTrend() {
+      const btn = document.getElementById('btn-play-trend');
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        btn.innerText = 'Putar Tren';
+        return;
+      }
+      let idx = 0;
+      btn.innerText = 'Hentikan';
+      selectYear(availablePeriods[0]);
+      playTimer = setInterval(() => {
+        idx = (idx + 1) % availablePeriods.length;
+        selectYear(availablePeriods[idx]);
+      }, 1400);
+    }
+
+    function getPolygonStyle(feature) {
+      const p = feature.properties;
+      const val = Number(p.prod_aktif) || 0;
+      const skor = Number(p.skor_total) || 0;
+      return {
+        fillColor: mapMode === 'produksi' ? getProdColor(val) : getScoreColor(skor),
+        weight: 1.3,
+        opacity: 1,
+        color: '#3B2314',
+        fillOpacity: pickingCoordinates ? 0.15 : layerOpacityVal
+      };
+    }
+
+    function updateLayerOpacity(val) {
+      layerOpacityVal = (Number(val) || 0) / 100;
+      document.getElementById('lbl-opacity').innerText = `${val}%`;
+      if (layerKabupaten) {
+        layerKabupaten.setStyle({ fillOpacity: layerOpacityVal });
+      }
+    }
+
+    function pointInPolygonRing(pt, ring) {
+      let inside = false;
+      const x = pt[0], y = pt[1];
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i][0], yi = ring[i][1];
+        const xj = ring[j][0], yj = ring[j][1];
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function detectKabupatenAtLatLng(latlng) {
+      const pt = [latlng.lng, latlng.lat];
+      for (const [kabName, layer] of Object.entries(kabLayerLookup)) {
+        const geom = layer.feature && layer.feature.geometry;
+        if (!geom) continue;
+        if (geom.type === 'Polygon') {
+          if (pointInPolygonRing(pt, geom.coordinates[0])) return kabName;
+        } else if (geom.type === 'MultiPolygon') {
+          for (const poly of geom.coordinates) {
+            if (pointInPolygonRing(pt, poly[0])) return kabName;
+          }
+        }
+      }
+      return null;
+    }
+
+    function detectKecamatanAtLatLng(latlng) {
+      if (!layerKecamatan) return null;
+      const pt = [latlng.lng, latlng.lat];
+      let found = null;
+      layerKecamatan.eachLayer(layer => {
+        if (found) return;
+        const geom = layer.feature && layer.feature.geometry;
+        const props = (layer.feature && layer.feature.properties) || {};
+        if (!geom) return;
+        if (geom.type === 'Polygon') {
+          if (pointInPolygonRing(pt, geom.coordinates[0])) found = props.NAMOBJ || null;
+        } else if (geom.type === 'MultiPolygon') {
+          for (const poly of geom.coordinates) {
+            if (pointInPolygonRing(pt, poly[0])) {
+              found = props.NAMOBJ || null;
+              break;
+            }
+          }
+        }
+      });
+      return found;
+    }
+
+    function openKabPopup(layer, latlng) {
+      const p = layer.feature.properties;
+      const prodVal = Number(p.prod_aktif) || 0;
+      const sabutEst = Math.round(prodVal * 1.5);
+      const isSim = simulatedPeriods.includes(activeYear);
+      const html = `
+        <div class="popup-header">${p.NAMA_KAB} (${activeYear}${isSim ? ' - SIMULASI' : ''})</div>
+        <div class="popup-row"><span>Produksi Kopra (${activeYear}):</span> <strong>${prodVal.toLocaleString('id-ID')} Ton</strong></div>
+        <div class="popup-row"><span>Estimasi Limbah Sabut:</span> <strong style="color:#7B431D;">${sabutEst.toLocaleString('id-ID')} Ton</strong></div>
+        <div class="popup-row"><span>Tren 2019 → ${activeYear}:</span> <strong>${p.tren_5th_pct >= 0 ? '+' : ''}${p.tren_5th_pct}%</strong></div>
+        <div class="popup-row"><span>Titik Pengepul Wilayah:</span> <strong>${p.jml_pengepul} Titik</strong></div>
+        <div class="popup-row"><span>Skor Kesesuaian Pabrik:</span> <strong style="color:#1B6B3A;">${p.skor_total} / 100</strong></div>
+        <div class="popup-row"><span>Status Prioritas:</span> <strong>${p.kelas_kesesuaian}</strong></div>
+      `;
+      L.popup().setLatLng(latlng || layer.getBounds().getCenter()).setContent(html).openOn(map);
+    }
+
+    function loadKabupatenLayer() {
+      const w = getWeights();
+      fetch(`/api/kabupaten?tahun=${activeYear}&w_bahan=${w.bahan}&w_jalan=${w.jalan}&w_pengepul=${w.pengepul}`)
+        .then(res => res.json())
+        .then(data => {
+          availablePeriods = data.available_periods || availablePeriods;
+          simulatedPeriods = data.simulated_periods || [];
+          renderPeriodButtons();
+          populateKabupatenDropdowns(data.features);
+
+          if (layerKabupaten) map.removeLayer(layerKabupaten);
+          kabLayerLookup = {};
+          layerKabupaten = L.geoJSON(data, {
+            style: getPolygonStyle,
+            onEachFeature: (feature, layer) => {
+              const p = feature.properties;
+              kabLayerLookup[p.NAMA_KAB] = layer;
+
+              layer.on({
+                mouseover: e => {
+                  const l = e.target;
+                  updateHoverCard(p);
+                  if (!pickingCoordinates) {
+                    l.setStyle({ weight: 3, color: '#FFCC00', fillOpacity: Math.min(0.95, layerOpacityVal + 0.1) });
+                    l.bringToFront();
+                    if (layerJalan) layerJalan.bringToFront();
+                    if (layerPengepul) layerPengepul.bringToFront();
+                    if (layerRekomendasi) layerRekomendasi.bringToFront();
+                  }
+                },
+                mouseout: e => {
+                  layerKabupaten.resetStyle(e.target);
+                  updateHoverCard(null);
+                },
+                click: e => {
+                  if (pickingCoordinates) {
+                    handlePickAtLatLng(e.latlng);
+                    L.DomEvent.stopPropagation(e);
+                    return;
+                  }
+                  openKabPopup(layer, e.latlng);
+                }
+              });
+            }
+          });
+          if (document.getElementById('chk-kabupaten').checked) {
+            layerKabupaten.addTo(map);
+            layerKabupaten.bringToBack();
+          }
+          updateLegend();
+        });
+    }
+
+    let dropdownPopulated = false;
+    function populateKabupatenDropdowns(features) {
+      if (dropdownPopulated || !features) return;
+      const names = features.map(f => f.properties.NAMA_KAB).sort();
+      ['inp-kab-prod', 'inp-kab-titik'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '';
+        names.forEach(n => {
+          const opt = document.createElement('option');
+          opt.value = n;
+          opt.innerText = n;
+          if (n === 'Lampung Selatan') opt.selected = true;
+          sel.appendChild(opt);
+        });
+      });
+      dropdownPopulated = true;
+    }
+
+    fetch('/api/kecamatan').then(r => r.json()).then(data => {
+      layerKecamatan = L.geoJSON(data, {
+        interactive: false,
+        style: { fillColor: 'transparent', weight: 1, color: '#6E482F', dashArray: '3, 4', opacity: 0.72 }
+      });
+      if (document.getElementById('chk-kecamatan').checked) layerKecamatan.addTo(map);
+    });
+
+    let kebunLoaded = false;
+    function toggleKebunLayer(checked) {
+      if (checked && !kebunLoaded) {
+        fetch('/api/kebun').then(r => r.json()).then(data => {
+          kebunLoaded = true;
+          layerKebun = L.geoJSON(data, {
+            interactive: false,
+            style: { fillColor: '#4C8C44', color: '#2E5E28', weight: 0.8, fillOpacity: 0.45 }
+          }).addTo(map);
+        });
+      } else if (layerKebun) {
+        checked ? map.addLayer(layerKebun) : map.removeLayer(layerKebun);
+      }
+    }
+
+    fetch('/api/jalan').then(r => r.json()).then(data => {
+      layerJalan = L.geoJSON(data, {
+        style: f => ({
+          color: (f.properties.kelas_jalan || '').includes('Tol') ? '#B31B1B' : '#E66101',
+          weight: (f.properties.kelas_jalan || '').includes('Tol') ? 4 : 2.8,
+          opacity: 0.92
+        }),
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          l.on('click', e => {
+            if (pickingCoordinates) {
+              handlePickAtLatLng(e.latlng);
+              L.DomEvent.stopPropagation(e);
+              return;
+            }
+            L.popup().setLatLng(e.latlng).setContent(`
+              <div class="popup-header" style="background:#8A3E1B;">${p.nama_ruas}</div>
+              <div class="popup-row"><span>Kelas Jalan:</span> <strong>${p.kelas_jalan}</strong></div>
+              <div class="popup-row"><span>Fungsi Logistik:</span> <strong>${p.fungsi_logistik}</strong></div>
+            `).openOn(map);
+          });
+        }
+      });
+      if (document.getElementById('chk-jalan').checked) layerJalan.addTo(map);
+    });
+
+    function loadPengepul() {
+      if (layerPengepul) map.removeLayer(layerPengepul);
+      if (layerBuffer) map.removeLayer(layerBuffer);
+      layerBuffer = L.featureGroup();
+      facilityMarkerLookup = {};
+
+      fetch('/api/pengepul').then(r => r.json()).then(data => {
+        facilityListCache = data.features || [];
+        filterFacilities(document.getElementById('search-facility').value);
+
+        layerPengepul = L.geoJSON(data, {
+          pointToLayer: (f, latlng) => {
+            const c = L.circle(latlng, {
+              radius: 10000,
+              interactive: false,
+              color: '#B87300',
+              fillColor: '#FFCC00',
+              fillOpacity: 0.14,
+              weight: 1.1,
+              dashArray: '4, 4'
+            });
+            layerBuffer.addLayer(c);
+
+            return L.circleMarker(latlng, {
+              radius: 7.5,
+              fillColor: '#FFCC00',
+              color: '#2B180A',
+              weight: 2,
+              fillOpacity: 0.96
+            });
+          },
+          onEachFeature: (f, l) => {
+            const p = f.properties;
+            facilityMarkerLookup[p.id_pengepul] = l;
+            l.bindPopup(`
+              <div class="popup-header" style="background:#3D1F0D;">${p.nama_fasilitas}</div>
+              <div class="popup-row"><span>ID Titik:</span> <strong>${p.id_pengepul}</strong></div>
+              <div class="popup-row"><span>Kabupaten:</span> <strong>${p.kabupaten}</strong></div>
+              <div class="popup-row"><span>Desa / Kec:</span> <strong>${p.desa}, ${p.kecamatan}</strong></div>
+              <div class="popup-row"><span>Jenis:</span> <strong>${p.jenis}</strong></div>
+              <div class="popup-row"><span>Kapasitas:</span> <strong>${p.kapasitas_ton_bulan} Ton/Bln</strong></div>
+              <div class="popup-row"><span>Status:</span> <strong>${p.status_operasional}</strong></div>
+              <div style="margin-top:8px; text-align:right;">
+                <button onclick="hapusTitik('${p.id_pengepul}')" style="background:#8C2D19; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:10px; cursor:pointer;">Hapus Titik</button>
+              </div>
+            `);
+            l.on('click', e => {
+              if (pickingCoordinates) {
+                setTimeout(() => map.closePopup(), 5);
+                handlePickAtLatLng(e.latlng);
+              }
+            });
+          }
+        });
+
+        if (document.getElementById('chk-buffer').checked) layerBuffer.addTo(map);
+        if (document.getElementById('chk-pengepul').checked) layerPengepul.addTo(map);
+        document.getElementById('stat-total-pengepul').innerText = `${facilityListCache.length} Titik`;
+      });
+    }
+
+    function filterFacilities(query) {
+      const q = String(query || '').trim().toLowerCase();
+      const box = document.getElementById('facility-quick-list');
+      box.innerHTML = '';
+      const filtered = facilityListCache.filter(f => {
+        const p = f.properties;
+        return !q || `${p.nama_fasilitas} ${p.desa} ${p.kecamatan} ${p.kabupaten}`.toLowerCase().includes(q);
+      });
+      filtered.forEach(f => {
+        const p = f.properties;
+        const [lon, lat] = f.geometry.coordinates;
+        const item = document.createElement('div');
+        item.className = 'facility-item';
+        item.innerHTML = `
+          <div>
+            <strong style="color:#3D1F0D; display:block;">${p.nama_fasilitas}</strong>
+            <span style="font-size:10px; color:#7A6252;">${p.kecamatan}, ${p.kabupaten}</span>
+          </div>
+          <span style="font-weight:700; color:#7B431D; font-size:10px;">${p.kapasitas_ton_bulan} T</span>
+        `;
+        item.onclick = () => {
+          map.flyTo([lat, lon], 12, { duration: 0.9 });
+          setTimeout(() => {
+            const m = facilityMarkerLookup[p.id_pengepul];
+            if (m) m.openPopup();
+          }, 950);
+        };
+        box.appendChild(item);
+      });
+    }
+
+    function renderRekomendasiMarkers(kandidatList) {
+      if (layerRekomendasi) map.removeLayer(layerRekomendasi);
+      rekMarkerLookup = {};
+      const features = kandidatList.map(k => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [k.lon, k.lat] },
+        properties: k
+      }));
+      layerRekomendasi = L.geoJSON({ type: 'FeatureCollection', features }, {
+        pointToLayer: (f, latlng) => {
+          const rank = f.properties.rank;
+          const icon = L.divIcon({
+            className: 'custom-dss-pin',
+            html: `<div style="background:#1B6B3A; color:#FFF; border:2px solid #FFF; border-radius:7px; padding:2px 7px; font-size:10px; font-weight:800; box-shadow:0 3px 8px rgba(0,0,0,0.35); white-space:nowrap;">★ #${rank} ${f.properties.kode}</div>`,
+            iconSize: [74, 22],
+            iconAnchor: [37, 11]
+          });
+          return L.marker(latlng, { icon });
+        },
+        onEachFeature: (f, l) => {
+          const p = f.properties;
+          rekMarkerLookup[p.kode] = l;
+          l.bindPopup(`
+            <div class="popup-header" style="background:#1B6B3A;">Rekomendasi #${p.rank}: ${p.nama_lokasi}</div>
+            <div class="popup-row"><span>Skor Total DSS:</span> <strong style="color:#1B6B3A;">${p.skor_total} / 100</strong></div>
+            <div class="popup-row"><span>Skor Bahan Baku:</span> <strong>${p.skor_bahan}</strong></div>
+            <div class="popup-row"><span>Skor Akses Jalan:</span> <strong>${p.skor_jalan}</strong></div>
+            <div class="popup-row"><span>Skor Pengepul:</span> <strong>${p.skor_pengepul}</strong></div>
+            <div class="popup-row"><span>Skala Pabrik:</span> <strong>${p.rekomendasi_skala}</strong></div>
+            <div style="font-size:10.5px; margin-top:6px; color:#382417; line-height:1.4;">${p.alasan}</div>
+          `);
+          l.on('click', e => {
+            if (pickingCoordinates) {
+              setTimeout(() => map.closePopup(), 5);
+              handlePickAtLatLng(e.latlng);
+            }
+          });
+        }
+      });
+      if (document.getElementById('chk-rekomendasi').checked) layerRekomendasi.addTo(map);
+    }
+
+    function loadStatsAndCharts() {
+      fetch(`/api/stats?tahun=${activeYear}`)
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById('hdr-year').innerText = data.active_year;
+          document.getElementById('lbl-chart-year').innerText = data.active_year;
+          document.getElementById('lbl-kpi-year').innerText = data.active_year;
+          document.getElementById('lbl-dss-year').innerText = data.active_year;
+          document.getElementById('stat-total-prod').innerText = `${data.total_produksi_kelapa_ton.toLocaleString('id-ID')} Ton`;
+          document.getElementById('stat-sabut-est').innerText = `${data.estimasi_sabut_limbah_ton.toLocaleString('id-ID')} Ton`;
+          document.getElementById('stat-top-rek').innerText = `${data.top_rekomendasi.nama} (${data.top_rekomendasi.skor})`;
+          document.getElementById('kpi-cocopeat').innerText = `${data.estimasi_cocopeat_ton.toLocaleString('id-ID')} Ton/Thn`;
+          document.getElementById('kpi-cocofiber').innerText = `${data.estimasi_coco_fiber_ton.toLocaleString('id-ID')} Ton/Thn`;
+
+          const periods = data.available_periods;
+          document.getElementById('badge-chart-periods').innerText = `${periods[0]}–${periods[periods.length - 1]} (${periods.length} Periode)`;
+
+          const ctxT = document.getElementById('chartTrend').getContext('2d');
+          if (chartTrendInstance) chartTrendInstance.destroy();
+          chartTrendInstance = new Chart(ctxT, {
+            type: 'line',
+            data: {
+              labels: data.trend.map(t => t.is_simulated ? `${t.tahun}*` : t.tahun),
+              datasets: [{
+                label: 'Total Produksi Kopra Lampung (Ton)',
+                data: data.trend.map(t => t.total_kopra_ton),
+                borderColor: '#4A2810',
+                backgroundColor: 'rgba(186, 124, 77, 0.22)',
+                fill: true,
+                tension: 0.32,
+                pointRadius: data.trend.map(t => t.tahun === activeYear ? 6 : 4),
+                pointBackgroundColor: data.trend.map(t => t.is_simulated ? '#D99B26' : '#4A2810')
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: true, labels: { font: { size: 10 } } } },
+              scales: { y: { beginAtZero: false, grid: { color: '#EFE8DE' } } }
+            }
+          });
+
+          const ctxB = document.getElementById('chartTop5').getContext('2d');
+          if (chartTop5Instance) chartTop5Instance.destroy();
+          chartTop5Instance = new Chart(ctxB, {
+            type: 'bar',
+            data: {
+              labels: data.top5_kabupaten.map(k => k.nama),
+              datasets: [
+                { label: `Kopra ${data.active_year} (Ton)`, data: data.top5_kabupaten.map(k => k.produksi_ton), backgroundColor: '#4A2810', borderRadius: 4 },
+                { label: 'Potensi Sabut (Ton)', data: data.top5_kabupaten.map(k => k.potensi_sabut_ton), backgroundColor: '#BA7C4D', borderRadius: 4 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { labels: { font: { size: 10 }, boxWidth: 10 } } },
+              scales: { y: { beginAtZero: true, grid: { color: '#EFE8DE' } }, x: { grid: { display: false } } }
+            }
+          });
+        });
+    }
+
+    function loadRekomendasiLive() {
+      const w = getWeights();
+      fetch(`/api/rekomendasi?tahun=${activeYear}&w_bahan=${w.bahan}&w_jalan=${w.jalan}&w_pengepul=${w.pengepul}`)
+        .then(r => r.json())
+        .then(data => {
+          renderRekomendasiMarkers(data.kandidat_pabrik);
+
+          const listEl = document.getElementById('dss-candidates-list');
+          listEl.innerHTML = '';
+          data.kandidat_pabrik.forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'dss-card';
+            div.innerHTML = `
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <strong style="font-size:11.5px; color:#14522C;">#${c.rank} ${c.nama_lokasi}</strong>
+                <span class="dss-score">${c.skor_total}</span>
+              </div>
+              <div style="font-size:10px; color:#4A2810; font-weight:600;">${c.rekomendasi_skala}</div>
+              <div style="font-size:10px; color:#5F4838; margin-top:3px;">${c.alasan}</div>
+            `;
+            div.onclick = () => {
+              map.flyTo([c.lat, c.lon], 11, { duration: 0.9 });
+              setTimeout(() => {
+                const mk = rekMarkerLookup[c.kode];
+                if (mk) mk.openPopup();
+              }, 950);
+            };
+            listEl.appendChild(div);
+          });
+
+          const tbody = document.getElementById('dss-kab-tbody');
+          tbody.innerHTML = '';
+          data.ranking_kabupaten.slice(0, 8).forEach(k => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${k.rank}</td>
+              <td><strong>${k.nama}</strong></td>
+              <td>${k.produksi_ton.toLocaleString('id-ID')}</td>
+              <td><strong style="color:#1B6B3A;">${k.skor_total}</strong></td>
+            `;
+            tr.onclick = () => {
+              const l = kabLayerLookup[k.nama];
+              if (l) {
+                map.fitBounds(l.getBounds(), { padding: [40, 40] });
+                openKabPopup(l);
+              }
+            };
+            tbody.appendChild(tr);
+          });
+        });
+    }
+
+    function hitungDanSimpanRekomendasi() {
+      const w = getWeights();
+      fetch('/api/rekomendasi/simpan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tahun: activeYear, w_bahan: w.bahan, w_jalan: w.jalan, w_pengepul: w.pengepul })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success) {
+          sqlCache = null;
+          document.getElementById('dss-save-status').innerText = `Tersimpan di PostgreSQL (${new Date(res.saved_at).toLocaleTimeString('id-ID')})`;
+          loadRekomendasiLive();
+          setMapMode('kesesuaian');
+          showToast(res.message);
+        }
+      });
+    }
+
+    document.getElementById('form-periode').addEventListener('submit', e => {
+      e.preventDefault();
+      const payload = {
+        tahun: document.getElementById('inp-tahun').value,
+        kabupaten: document.getElementById('inp-kab-prod').value,
+        produksi_ton: document.getElementById('inp-prod-ton').value
+      };
+      fetch('/api/produksi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success) {
+          sqlCache = null;
+          availablePeriods = res.periods;
+          simulatedPeriods = res.simulated_periods;
+          selectYear(res.active_year);
+          showToast(res.message);
+        } else {
+          alert(res.message);
+        }
+      });
+    });
+
+    function hapusSatuTahun() {
+      const yr = String(document.getElementById('inp-tahun').value || '').trim();
+      if (!/^\d{4}$/.test(yr)) {
+        alert('Isi tahun yang ingin dihapus pada kotak Tahun (misal: 2025).');
+        return;
+      }
+      if (!confirm(`Hapus HANYA data tahun ${yr}? (Tahun lain tetap aman di database)`)) return;
+      fetch(`/api/produksi/${yr}`, { method: 'DELETE', cache: 'no-store' })
+        .then(r => r.json())
+        .then(res => {
+          if (res.success) {
+            sqlCache = null;
+            availablePeriods = res.periods || ['2019', '2020', '2021', '2022', '2023'];
+            simulatedPeriods = res.simulated_periods || [];
+            const nextYr = availablePeriods[availablePeriods.length - 1] || '2023';
+            selectYear(nextYr);
+            if (document.getElementById('sqlModal').style.display === 'flex') {
+              openSqlModal();
+            }
+            showToast(res.message);
+          } else {
+            alert(res.message);
+          }
+        });
+    }
+
+    function parseCsvLine(line, sep) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === sep && !inQuotes) {
+          result.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur.trim());
+      return result;
+    }
+
+    function handleCsvUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith('.csv')) {
+        alert('Hanya file berformat .csv yang diperbolehkan!');
+        event.target.value = '';
+        return;
+      }
+      const defaultYear = String(document.getElementById('inp-tahun').value || '2024').trim();
+      const reader = new FileReader();
+      reader.onload = () => {
+        const cleanText = String(reader.result || '').replace(/^\uFEFF/, '');
+        const lines = cleanText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 2) {
+          alert('File CSV kosong atau tidak memiliki data.');
+          event.target.value = '';
+          return;
+        }
+        const commaCount = (lines[0].match(/,/g) || []).length;
+        const semiCount = (lines[0].match(/;/g) || []).length;
+        const sep = semiCount > commaCount ? ';' : ',';
+        const headers = parseCsvLine(lines[0], sep).map(h => h.replace(/^\uFEFF/, '').trim().toLowerCase());
+        const idxKab = headers.findIndex(h => /(nama_?kab|kabupaten|kota|wilayah|daerah)/.test(h) && !/kode/.test(h));
+        const idxThn = headers.findIndex(h => /^(tahun|year)$/.test(h));
+        const idxTon = headers.findIndex(h => /(prod|ton|jumlah|nilai)/.test(h));
+        const yearCols = headers
+          .map((h, idx) => {
+            const m = h.match(/^(?:tahun[_\s-]*)?(\d{4})$/);
+            return m ? { idx, yr: m[1] } : null;
+          })
+          .filter(Boolean);
+
+        const records = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i], sep);
+          if (cols.length < 2) continue;
+          if (idxKab >= 0 && idxThn >= 0 && idxTon >= 0) {
+            records.push({ tahun: cols[idxThn], nama_kab: cols[idxKab], produksi_ton: cols[idxTon] });
+          } else if (idxKab >= 0 && yearCols.length > 0) {
+            yearCols.forEach(yc => {
+              if (cols[yc.idx] !== undefined && cols[yc.idx] !== '') {
+                records.push({ tahun: yc.yr, nama_kab: cols[idxKab], produksi_ton: cols[yc.idx] });
+              }
+            });
+          } else if (cols.length >= 3 && /^\d{4}$/.test(cols[0])) {
+            records.push({ tahun: cols[0], nama_kab: cols[1], produksi_ton: cols[2] });
+          } else {
+            records.push({ tahun: defaultYear, nama_kab: cols[0], produksi_ton: cols[1] });
+          }
+        }
+        if (records.length === 0) {
+          alert(`Format kolom CSV tidak dikenali. Header terbaca: ${headers.join(' | ')}`);
+          event.target.value = '';
+          return;
+        }
+        fetch('/api/produksi/import-csv', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ records })
+        })
+        .then(r => r.json())
+        .then(res => {
+          event.target.value = '';
+          if (res.success) {
+            sqlCache = null;
+            availablePeriods = res.periods;
+            simulatedPeriods = res.simulated_periods;
+            selectYear(res.active_year);
+            showToast(res.message);
+          } else {
+            alert(res.message);
+          }
+        });
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    const btnPick = document.getElementById('btn-pick');
+    const mapEl = document.getElementById('map');
+
+    function setPickingMode(active) {
+      pickingCoordinates = active;
+      mapEl.classList.toggle('picking-mode', active);
+      if (active) {
+        map.closePopup();
+        if (layerKabupaten) layerKabupaten.setStyle({ fillOpacity: 0.12 });
+        btnPick.innerText = 'Mode Pilih Aktif — Klik desa/jalan di peta (warna dibuat transparan)';
+        btnPick.style.background = '#FCD8A5';
+        showToast('Warna kabupaten ditransparankan agar nama desa & jalan terlihat jelas. Silakan klik titik di peta.');
+      } else {
+        if (layerKabupaten) layerKabupaten.setStyle({ fillOpacity: layerOpacityVal });
+        btnPick.style.background = '#EFE5D8';
+      }
+    }
+
+    async function handlePickAtLatLng(latlng) {
+      document.getElementById('inp-lat').value = latlng.lat.toFixed(5);
+      document.getElementById('inp-lon').value = latlng.lng.toFixed(5);
+
+      const detectedKab = detectKabupatenAtLatLng(latlng);
+      if (detectedKab) {
+        document.getElementById('inp-kab-titik').value = detectedKab;
+      }
+
+      const detectedKecLocal = detectKecamatanAtLatLng(latlng);
+      if (detectedKecLocal) {
+        document.getElementById('inp-kecamatan').value = detectedKecLocal;
+      } else {
+        document.getElementById('inp-kecamatan').value = '';
+      }
+      document.getElementById('inp-desa').value = '';
+
+      if (tempPickMarker) map.removeLayer(tempPickMarker);
+      tempPickMarker = L.marker(latlng).addTo(map).bindPopup('Calon Titik Baru').openPopup();
+
+      setPickingMode(false);
+      btnPick.innerText = 'Mendeteksi desa & kecamatan otomatis...';
+      btnPick.style.background = '#EFF8F2';
+
+      let desaName = '-';
+      let kecName = detectedKecLocal || '-';
+
+      // 1. Prioritaskan ArcGIS Reverse Geocode karena menyediakan Kecamatan (City) & Desa (Neighborhood) lengkap di Indonesia
+      try {
+        const arcResp = await fetch(
+          `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?f=json&location=${latlng.lng},${latlng.lat}&langCode=id`
+        );
+        if (arcResp.ok) {
+          const arcData = await arcResp.json();
+          const ad = arcData.address || {};
+          const rawDesa = String(ad.Neighborhood || '').replace(/^(Desa|Kelurahan|Pekon|Kampung|Tiyuh)\s+/i, '').trim();
+          const rawKec = String(ad.City || '').replace(/^Kecamatan\s+/i, '').trim();
+          if (rawDesa) desaName = rawDesa;
+          if (rawKec && (!detectedKab || rawKec.toLowerCase() !== detectedKab.toLowerCase())) {
+            kecName = rawKec;
+          }
+        }
+      } catch (_) {
+        // Lanjut ke fallback Nominatim / lokal jika ArcGIS gagal
+      }
+
+      // 2. Fallback ke OpenStreetMap Nominatim bila Desa atau Kecamatan masih kosong
+      if (desaName === '-' || kecName === '-') {
+        try {
+          const resp = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latlng.lat}&lon=${latlng.lng}&zoom=18&addressdetails=1&accept-language=id`
+          );
+          if (resp.ok) {
+            const geo = await resp.json();
+            const a = geo.address || {};
+            const rawDesa = a.village || a.hamlet || a.neighbourhood || a.quarter || a.suburb || '';
+            const rawKec = a.city_district || a.municipality || a.district || a.town || '';
+            const cleanKec = rawKec.replace(/^Kecamatan\s+/i, '').trim();
+            const cleanDesa = rawDesa.replace(/^(Desa|Kelurahan|Pekon|Kampung|Tiyuh)\s+/i, '').trim();
+
+            if (desaName === '-' && cleanDesa) desaName = cleanDesa;
+            if (kecName === '-' && cleanKec && (!detectedKab || cleanKec.toLowerCase() !== detectedKab.toLowerCase())) {
+              kecName = cleanKec;
+            }
+          }
+        } catch (_) {
+          // Fallback offline memakai deteksi poligon lokal
+        }
+      }
+
+      document.getElementById('inp-desa').value = desaName;
+      document.getElementById('inp-kecamatan').value = kecName;
+      if (tempPickMarker) {
+        tempPickMarker.bindPopup(
+          `<strong>Calon Titik Baru</strong><br>Desa ${desaName}, Kec. ${kecName}<br>${detectedKab || 'Lampung'}`
+        ).openPopup();
+      }
+      btnPick.innerText = 'Lokasi terisi otomatis! (Klik lagi jika ingin ubah)';
+      showToast(`Terisi otomatis: Desa ${desaName}, Kec. ${kecName}, ${detectedKab || 'Lampung'}`);
+    }
+
+    btnPick.addEventListener('click', () => {
+      if (!pickingCoordinates) {
+        setPickingMode(true);
+      } else {
+        setPickingMode(false);
+        btnPick.innerText = 'Klik di Peta untuk Ambil Lokasi Otomatis';
+      }
+    });
+
+    map.on('click', e => {
+      if (pickingCoordinates) {
+        handlePickAtLatLng(e.latlng);
+      }
+    });
+
+    document.getElementById('form-pengepul').addEventListener('submit', e => {
+      e.preventDefault();
+      const payload = {
+        nama_fasilitas: document.getElementById('inp-nama').value,
+        kabupaten: document.getElementById('inp-kab-titik').value,
+        jenis: document.getElementById('inp-jenis').value,
+        desa: document.getElementById('inp-desa').value,
+        kecamatan: document.getElementById('inp-kecamatan').value,
+        kapasitas_ton_bulan: document.getElementById('inp-kapasitas').value,
+        lat: document.getElementById('inp-lat').value,
+        lon: document.getElementById('inp-lon').value
+      };
+      fetch('/api/pengepul', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (res.success) {
+          if (tempPickMarker) { map.removeLayer(tempPickMarker); tempPickMarker = null; }
+          document.getElementById('form-pengepul').reset();
+          btnPick.innerText = 'Klik di Peta untuk Ambil Lokasi Otomatis';
+          btnPick.style.background = '#EFF8F2';
+          loadPengepul();
+          loadKabupatenLayer();
+          loadRekomendasiLive();
+          loadStatsAndCharts();
+          showToast(res.message);
+        } else {
+          alert(res.message);
+        }
+      });
+    });
+
+    function hapusTitik(id) {
+      if (!confirm(`Hapus titik fasilitas ${id} dari database PostgreSQL?`)) return;
+      fetch(`/api/pengepul/${id}`, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(res => {
+          if (res.success) {
+            loadPengepul();
+            loadKabupatenLayer();
+            loadRekomendasiLive();
+            loadStatsAndCharts();
+            showToast(res.message);
+          }
+        });
+    }
+
+    document.getElementById('chk-kabupaten').addEventListener('change', e => e.target.checked ? map.addLayer(layerKabupaten) : map.removeLayer(layerKabupaten));
+    document.getElementById('chk-kecamatan').addEventListener('change', e => e.target.checked ? map.addLayer(layerKecamatan) : map.removeLayer(layerKecamatan));
+    document.getElementById('chk-kebun').addEventListener('change', e => toggleKebunLayer(e.target.checked));
+    document.getElementById('chk-jalan').addEventListener('change', e => e.target.checked ? map.addLayer(layerJalan) : map.removeLayer(layerJalan));
+    document.getElementById('chk-pengepul').addEventListener('change', e => e.target.checked ? map.addLayer(layerPengepul) : map.removeLayer(layerPengepul));
+    document.getElementById('chk-buffer').addEventListener('change', e => e.target.checked ? map.addLayer(layerBuffer) : map.removeLayer(layerBuffer));
+    document.getElementById('chk-rekomendasi').addEventListener('change', e => e.target.checked ? map.addLayer(layerRekomendasi) : map.removeLayer(layerRekomendasi));
+
+    function zoomToRegion(val) {
+      const regions = {
+        all: { center: [-5.05, 105.05], zoom: 8.25 },
+        lamsel: { center: [-5.68, 105.55], zoom: 11 },
+        tanggamus: { center: [-5.48, 104.70], zoom: 11 },
+        lamtim: { center: [-5.15, 105.68], zoom: 11 },
+        pesawaran: { center: [-5.45, 105.12], zoom: 11 },
+        lamteng: { center: [-4.85, 105.25], zoom: 10 },
+        pesibar: { center: [-5.18, 103.95], zoom: 10 }
+      };
+      if (regions[val]) map.flyTo(regions[val].center, regions[val].zoom, { duration: 1.0 });
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+      if (tabId === 'tab-stats') {
+        if (chartTrendInstance) chartTrendInstance.resize();
+        if (chartTop5Instance) chartTop5Instance.resize();
+      }
+    }
+
+    function switchTabById(tabId) {
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (btn) switchTab(tabId, btn);
+    }
+
+    // Modal Inspeksi PostgreSQL
+    function openSqlModal() {
+      document.getElementById('sqlModal').style.display = 'flex';
+      fetch(`/api/database/tables?t=${Date.now()}`, { cache: 'no-store' }).then(r => r.json()).then(d => {
+        sqlCache = d.tables;
+        const firstBtn = document.querySelector('.sql-tab-btn');
+        showSqlTable('produksi_tahunan', firstBtn);
+      });
+    }
+    function closeSqlModal() { document.getElementById('sqlModal').style.display = 'none'; }
+    function showSqlTable(tableName, btnEl) {
+      document.querySelectorAll('.sql-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      const tbl = document.getElementById('sql-preview-table');
+      const rows = (sqlCache && sqlCache[tableName]) || [];
+      if (rows.length === 0) {
+        tbl.innerHTML = '<tr><td style="padding:12px;">Tabel masih kosong.</td></tr>';
+        return;
+      }
+      const cols = Object.keys(rows[0]);
+      tbl.innerHTML = `
+        <thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(r => `<tr>${cols.map(c => `<td>${r[c] ?? '-'}</td>`).join('')}</tr>`).join('')}</tbody>
+      `;
+    }
+
+    loadKabupatenLayer();
+    loadPengepul();
+    loadStatsAndCharts();
+    loadRekomendasiLive();
+  </script>
+</body>
+</html>
