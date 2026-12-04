@@ -853,6 +853,24 @@ app.get('/api/download/rekomendasi', async (req, res) => {
     }
 });
 
+const nonApiPrefixes = [
+    '/kabupaten',
+    '/kecamatan',
+    '/kebun',
+    '/jalan',
+    '/pengepul',
+    '/produksi',
+    '/stats',
+    '/rekomendasi',
+    '/database',
+    '/download'
+];
+
+app.use(nonApiPrefixes, (req, res, next) => {
+    req.url = '/api' + req.url;
+    app.handle(req, res, next);
+});
+
 if (require.main === module) {
     ensureDatabaseReady()
         .then(() => {
