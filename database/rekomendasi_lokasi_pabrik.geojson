@@ -1,0 +1,134 @@
+{
+  "type": "FeatureCollection",
+  "name": "rekomendasi_lokasi_pabrik",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:crs:OGC:1.3:CRS84"
+    }
+  },
+  "updated_at": "2026-12-03T15:26:36.768Z",
+  "tahun_analisis": "2028",
+  "bobot_kriteria": {
+    "bahan": 36,
+    "jalan": 62,
+    "pengepul": 100
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.565,
+          -5.128
+        ]
+      },
+      "properties": {
+        "rank": 1,
+        "kode": "REK-04",
+        "nama_lokasi": "Sentra Way Jepara – Mekar Karya (Lampung Timur)",
+        "kabupaten": "Lampung Timur",
+        "skor_total": 88.71,
+        "skor_bahan": 62.04,
+        "skor_jalan": 86,
+        "skor_pengepul": 100,
+        "rekomendasi_skala": "Sentra Pengolahan Menengah & Inkubasi Koperasi",
+        "alasan": "Didukung inkubator teknologi Coco Fiber ITERA & 3 fasilitas pengepul aktif di koridor Jalan Lintas Pantai Timur. (Produksi Lampung Timur 2028: 11.434 Ton, 3 titik pengepul).",
+        "status_data": "SIMULASI (Tersimpan di PostgreSQL)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.645,
+          -5.492
+        ]
+      },
+      "properties": {
+        "rank": 2,
+        "kode": "REK-03",
+        "nama_lokasi": "Sentra Kota Agung – Teluk Semaka (Tanggamus)",
+        "kabupaten": "Tanggamus",
+        "skor_total": 84.16,
+        "skor_bahan": 100,
+        "skor_jalan": 74,
+        "skor_pengepul": 84.75,
+        "rekomendasi_skala": "Pabrik Pengurai Sabut & Pengemasan Balok Regional",
+        "alasan": "Sentra kelapa terbesar #2 (18.430 Ton) dengan hamparan kebun pesisir luas; optimal untuk menekan ongkos angkut sabut wilayah barat. (Produksi Tanggamus 2028: 18.430 Ton, 2 titik pengepul).",
+        "status_data": "SIMULASI (Tersimpan di PostgreSQL)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.402,
+          -5.541
+        ]
+      },
+      "properties": {
+        "rank": 3,
+        "kode": "REK-02",
+        "nama_lokasi": "Koridor Logistik Katibung – Tarahan (Lampung Selatan)",
+        "kabupaten": "Lampung Selatan",
+        "skor_total": 83.5,
+        "skor_bahan": 12.72,
+        "skor_jalan": 98,
+        "skor_pengepul": 100,
+        "rekomendasi_skala": "Pabrik Pengolahan & Gudang Konsolidasi Ekspor",
+        "alasan": "Posisi antara sentra bahan baku & Pelabuhan Panjang, tepat di koridor Jalinsum & JTTS untuk efisiensi kontainer ekspor. (Produksi Lampung Selatan 2028: 2.345 Ton, 3 titik pengepul).",
+        "status_data": "SIMULASI (Tersimpan di PostgreSQL)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.5885,
+          -5.694
+        ]
+      },
+      "properties": {
+        "rank": 4,
+        "kode": "REK-01",
+        "nama_lokasi": "Klaster Industri Kalianda – Sidomulyo (Lampung Selatan)",
+        "kabupaten": "Lampung Selatan",
+        "skor_total": 82.88,
+        "skor_bahan": 12.72,
+        "skor_jalan": 96,
+        "skor_pengepul": 100,
+        "rekomendasi_skala": "Pabrik Induk Terpadu (Coco Fiber & Cocopeat Ekspor)",
+        "alasan": "Sentra kelapa terbesar #1 (20.521 Ton), berdekatan langsung dengan pintu Tol JTTS Sidomulyo/Kalianda & 3 titik pengepul eksisting. (Produksi Lampung Selatan 2028: 2.345 Ton, 3 titik pengepul).",
+        "status_data": "SIMULASI (Tersimpan di PostgreSQL)"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.109,
+          -5.375
+        ]
+      },
+      "properties": {
+        "rank": 5,
+        "kode": "REK-05",
+        "nama_lokasi": "Sentra Gedong Tataan – Pesawaran (Penyangga)",
+        "kabupaten": "Pesawaran",
+        "skor_total": 66.82,
+        "skor_bahan": 47.11,
+        "skor_jalan": 82,
+        "skor_pengepul": 64.5,
+        "rekomendasi_skala": "Unit Pengolahan Cocopeat & Media Tanam",
+        "alasan": "Akses mudah ke Bandar Lampung dan Pelabuhan Panjang dengan pasokan kelapa Pesawaran 8.682 Ton. (Produksi Pesawaran 2028: 8.682 Ton, 1 titik pengepul).",
+        "status_data": "SIMULASI (Tersimpan di PostgreSQL)"
+      }
+    }
+  ]
+}

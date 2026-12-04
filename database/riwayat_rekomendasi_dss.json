@@ -1,0 +1,13 @@
+[
+  {
+    "timestamp": "2026-12-01T04:55:00.000Z",
+    "tahun_analisis": "2023",
+    "bobot": {
+      "bahan": 50,
+      "jalan": 30,
+      "pengepul": 20
+    },
+    "top_1_lokasi": "Koridor Logistik Katibung - Tarahan (Lampung Selatan)",
+    "top_1_skor": 99.4
+  }
+]

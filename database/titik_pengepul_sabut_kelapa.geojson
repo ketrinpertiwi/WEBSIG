@@ -1,0 +1,242 @@
+{
+  "type": "FeatureCollection",
+  "name": "titik_pengepul_sabut_kelapa",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:crs:OGC:1.3:CRS84"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4212,
+          -5.0485
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-001",
+        "nama_fasilitas": "Sentra Pengolahan Coco Fiber ITERA (Desa Mekar Karya)",
+        "jenis": "Pusat Pengolahan / Rintisan Industri",
+        "desa": "Mekar Karya",
+        "kecamatan": "Batanghari Nuban",
+        "kabupaten": "Lampung Timur",
+        "kapasitas_ton_bulan": 120,
+        "produk_dihasilkan": "Coco Fiber & Cocopeat",
+        "status_operasional": "Aktif (Binaan ITERA)",
+        "kontak": "Koperasi Mekar Karya / ITERA Lab",
+        "is_simulated": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.6721,
+          -5.1832
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-002",
+        "nama_fasilitas": "Gudang Penampungan & Pengepul Sabut Way Jepara",
+        "jenis": "Pengepul Primer",
+        "desa": "Braja Sakti",
+        "kecamatan": "Way Jepara",
+        "kabupaten": "Lampung Timur",
+        "kapasitas_ton_bulan": 75,
+        "produk_dihasilkan": "Sabut Kasar (Raw Husk)",
+        "status_operasional": "Aktif",
+        "kontak": "Bpk. Suparno (Kelompok Tani)",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.8114,
+          -5.4821
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-003",
+        "nama_fasilitas": "Koperasi Sabut Makmur Pasir Sakti",
+        "jenis": "Pengepul & Pencacah Cocopeat",
+        "desa": "Pasir Sakti",
+        "kecamatan": "Pasir Sakti",
+        "kabupaten": "Lampung Timur",
+        "kapasitas_ton_bulan": 90,
+        "produk_dihasilkan": "Cocopeat Blok & Sabut Giling",
+        "status_operasional": "Aktif",
+        "kontak": "Koperasi Pasir Sakti",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.612,
+          -5.7245
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-004",
+        "nama_fasilitas": "Sentra Sabut & Kopra Kalianda",
+        "jenis": "Pusat Pengolahan Kelapa Terpadu",
+        "desa": "Way Urang",
+        "kecamatan": "Kalianda",
+        "kabupaten": "Lampung Selatan",
+        "kapasitas_ton_bulan": 200,
+        "produk_dihasilkan": "Kopra, Coco Fiber, Cocopeat",
+        "status_operasional": "Aktif (Skala Industri)",
+        "kontak": "Agro Sabut Kalianda",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.6415,
+          -5.8123
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-005",
+        "nama_fasilitas": "Pos Pengepul Sabut Pesisir Rajabasa",
+        "jenis": "Pengepul Kelompok Tani",
+        "desa": "Canti",
+        "kecamatan": "Rajabasa",
+        "kabupaten": "Lampung Selatan",
+        "kapasitas_ton_bulan": 60,
+        "produk_dihasilkan": "Sabut Kering (Bale)",
+        "status_operasional": "Aktif",
+        "kontak": "Gapoktan Rajabasa Mandiri",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.4215,
+          -5.5342
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-006",
+        "nama_fasilitas": "Gudang Pengolahan Sabut Katibung",
+        "jenis": "Pencacah & Press Balok",
+        "desa": "Tanjung Ratu",
+        "kecamatan": "Katibung",
+        "kabupaten": "Lampung Selatan",
+        "kapasitas_ton_bulan": 110,
+        "produk_dihasilkan": "Cocopeat Low EC & Fiber",
+        "status_operasional": "Aktif",
+        "kontak": "CV Katibung Biomassa",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.3195,
+          -5.4611
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-007",
+        "nama_fasilitas": "Pengepul Sabut Teluk Betung / Simpul Pelabuhan",
+        "jenis": "Hub Logistik & Pergudangan",
+        "desa": "Panjang Utara",
+        "kecamatan": "Panjang",
+        "kabupaten": "Bandar Lampung",
+        "kapasitas_ton_bulan": 250,
+        "produk_dihasilkan": "Gudang Konsolidasi Ekspor",
+        "status_operasional": "Aktif (Dekat Pelabuhan)",
+        "kontak": "Pelabuhan Sabut Berkah",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          104.6214,
+          -5.4981
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-008",
+        "nama_fasilitas": "Sentra Pengolahan Kelapa Kota Agung",
+        "jenis": "Pusat Pengolahan BUMDes",
+        "desa": "Terbangi",
+        "kecamatan": "Kota Agung Pusat",
+        "kabupaten": "Tanggamus",
+        "kapasitas_ton_bulan": 130,
+        "produk_dihasilkan": "Coco Fiber & Sapu/Tali Sabut",
+        "status_operasional": "Aktif",
+        "kontak": "BUMDes Bersama Tanggamus",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.021,
+          -5.6712
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-009",
+        "nama_fasilitas": "Pengepul Sabut Kelapa Cukuh Balak",
+        "jenis": "Pengepul Primer Rakyat",
+        "desa": "Putih Doh",
+        "kecamatan": "Cukuh Balak",
+        "kabupaten": "Tanggamus",
+        "kapasitas_ton_bulan": 85,
+        "produk_dihasilkan": "Sabut Butir Kupasan",
+        "status_operasional": "Aktif",
+        "kontak": "Kelompok Tani Kelapa Pesisir",
+        "is_simulated": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          105.1215,
+          -5.3812
+        ]
+      },
+      "properties": {
+        "id_pengepul": "PENG-010",
+        "nama_fasilitas": "Sentra Kerajinan & Media Tanam Gedong Tataan",
+        "jenis": "UMKM Olahan Cocopeat",
+        "desa": "Sukadadi",
+        "kecamatan": "Gedong Tataan",
+        "kabupaten": "Pesawaran",
+        "kapasitas_ton_bulan": 50,
+        "produk_dihasilkan": "Cocopeat Polybag & Pot Sabut",
+        "status_operasional": "Aktif",
+        "kontak": "UMKM Kreasi Sabut Pesawaran",
+        "is_simulated": true
+      }
+    }
+  ]
+}
