@@ -23,6 +23,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
 
 const DB_DIR = path.join(__dirname, 'database');
 const PENGEPUL_GEOJSON = path.join(DB_DIR, 'titik_pengepul_sabut_kelapa.geojson');
+const PENGEPUL_CSV = path.join(DB_DIR, 'titik_pengepul_sabut_kelapa.csv');
 const REKOMENDASI_GEOJSON = path.join(DB_DIR, 'rekomendasi_lokasi_pabrik.geojson');
 
 function readJSON(filePath) {
@@ -88,6 +89,30 @@ function formatDbError(err) {
     return (err && err.message) || 'Terjadi kesalahan server database';
 }
 
+const nonApiPrefixes = [
+    '/kabupaten',
+    '/kecamatan',
+    '/kebun',
+    '/jalan',
+    '/pengepul',
+    '/produksi',
+    '/stats',
+    '/rekomendasi',
+    '/database',
+    '/download'
+];
+
+// Teruskan request tanpa awalan /api ke /api/... sebelum middleware & route /api dijalankan
+app.use((req, res, next) => {
+    const matched = nonApiPrefixes.some(
+        prefix => req.path === prefix || req.path.startsWith(`${prefix}/`)
+    );
+    if (matched) {
+        req.url = `/api${req.url}`;
+    }
+    next();
+});
+
 // Middleware otomatis memastikan tabel & data awal PostgreSQL siap sebelum melayani API
 app.use('/api', async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -144,6 +169,21 @@ async function syncPengepulFilesFromPostgres() {
     try {
         const geo = await getAllPointsGeoJSON();
         writeJSONSafe(PENGEPUL_GEOJSON, geo);
+        const header = 'id_pengepul,nama_fasilitas,jenis,desa,kecamatan,kabupaten,kapasitas_ton_bulan,produk_dihasilkan,status_operasional,kontak,longitude,latitude';
+        const esc = v => {
+            const s = String(v == null ? '' : v);
+            return s.includes(',') || s.includes('"') ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const rows = geo.features.map(f => {
+            const p = f.properties;
+            const c = f.geometry.coordinates;
+            return [
+                p.id_pengepul, p.nama_fasilitas, p.jenis, p.desa, p.kecamatan,
+                p.kabupaten, p.kapasitas_ton_bulan, p.produk_dihasilkan,
+                p.status_operasional, p.kontak, c[0], c[1]
+            ].map(esc).join(',');
+        });
+        fs.writeFileSync(PENGEPUL_CSV, [header, ...rows].join('\n'), 'utf-8');
     } catch (_) {
         // Sinkronisasi lokal bersifat opsional agar aman di server cloud
     }
@@ -849,26 +889,8 @@ app.get('/api/download/rekomendasi', async (req, res) => {
         res.setHeader('Content-Disposition', 'attachment; filename="rekomendasi_lokasi_pabrik.geojson"');
         res.send(JSON.stringify(geo, null, 2));
     } catch (err) {
-        res.status(500).json({ error: formatDbError(err) });
+       res.status(500).json({ error: formatDbError(err) });
     }
-});
-
-const nonApiPrefixes = [
-    '/kabupaten',
-    '/kecamatan',
-    '/kebun',
-    '/jalan',
-    '/pengepul',
-    '/produksi',
-    '/stats',
-    '/rekomendasi',
-    '/database',
-    '/download'
-];
-
-app.use(nonApiPrefixes, (req, res, next) => {
-    req.url = '/api' + req.url;
-    app.handle(req, res, next);
 });
 
 if (require.main === module) {
